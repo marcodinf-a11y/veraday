@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workflow visual prototypes</title>
+  <link rel="stylesheet" href="workflow-prototypes.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="appbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Continuity</span></div>
+      <div class="app-status"><span class="status-box">Offline · saved locally</span><button class="theme-button" id="theme" type="button">Dark theme</button></div>
+    </header>
+    <main>
+      <section class="workflow" data-workflow="capture" aria-labelledby="capture-title">
+        <div class="page">
+          <header class="page-head"><div><div class="eyebrow">Capture</div><h1 class="serif" id="capture-title">Get it out.</h1></div><p class="page-context">Save an Inbox Entry immediately. Decide what it means later.</p></header>
+          <div class="capture-stage">
+            <div class="capture-box panel raised panel-pad">
+              <div class="field"><label for="capture-text">What has your attention?</label><textarea class="input" id="capture-text" placeholder="Type anything…">Ask Lina whether the workshop can move to Thursday</textarea></div>
+              <div class="capture-meta"><span class="muted">Plain text · saved locally as you type</span><div class="capture-actions"><button class="btn quiet" type="button" aria-label="Add attachment">＋</button><button class="btn primary" type="button">Save to Inbox</button></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workflow" data-workflow="process" aria-labelledby="process-title" hidden>
+        <div class="page">
+          <header class="page-head"><div><div class="eyebrow">Inbox</div><h1 class="serif" id="process-title">Make it clear.</h1></div><p class="page-context">One Entry at a time. Choose what it becomes without turning capture into administration.</p></header>
+          <div class="process-grid">
+            <article class="panel raised panel-pad"><div class="eyebrow" style="color:var(--blue)">Inbox Entry · captured 11:24 AM</div><div class="entry-text">Ask Lina whether the workshop can move to Thursday</div><div class="attachment"><div class="attachment-thumb">PDF</div><div><strong>Workshop brief.pdf</strong><div class="muted">1.8 MB · available offline</div></div></div></article>
+            <aside><div class="eyebrow">What is it?</div><div class="outcomes" style="margin-top:14px"><button class="outcome"><strong>Action</strong><span>A concrete step you intend to complete.</span></button><button class="outcome"><strong>Project</strong><span>A result requiring more than one Action.</span></button><button class="outcome"><strong>Reference</strong><span>Keep it without an intention to act.</span></button><button class="outcome"><strong>Trash</strong><span>Remove a duplicate or mistake, recoverably.</span></button></div><div class="process-progress">Entry 3 of 7 · progress is factual, not scored</div></aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="workflow" data-workflow="plan" aria-labelledby="plan-title" hidden>
+        <div class="page">
+          <header class="page-head"><div><div class="eyebrow">Plan · Tuesday</div><h1 class="serif" id="plan-title">Shape the day.</h1></div><p class="page-context">The planner proposes. You adjust and confirm what you intend to complete.</p></header>
+          <div class="planning-grid">
+            <aside class="constraints">
+              <section class="constraint-group"><div class="eyebrow">Capacity</div><div class="capacity-bar" aria-label="66 percent proposed Actions, 14 percent Busy Periods, 20 percent buffer"><span></span><span></span><span></span></div><div class="rule-row"><div><strong>6h 30m available</strong><small>9:00 AM–5:30 PM</small></div><span class="tag">20% buffer</span></div><div class="rule-row"><div><strong>Workshop call</strong><small>Busy Period · 1:00–2:00 PM</small></div><span>1h</span></div></section>
+              <section class="constraint-group"><div class="eyebrow">Planning signals</div><div class="rule-list" style="margin-top:12px"><div class="rule-row"><div><strong>One Deadline today</strong><small>Send revised outline</small></div></div><div class="rule-row"><div><strong>Medium energy</strong><small>High from 9:00–11:30</small></div></div><div class="rule-row"><div><strong>Two neglected Actions</strong><small>Explanation available</small></div></div></div></section>
+            </aside>
+            <article class="panel raised panel-pad">
+              <div class="proposal-head"><div><div class="eyebrow" style="color:var(--blue)">Plan Proposal</div><h2>Four Actions fit with room to adapt.</h2></div><span class="tag">5h 10m focused</span></div>
+              <div class="plan-path"><div class="plan-action"><span class="plan-node"></span><div><strong>Send revised workshop outline</strong><small>Deadline today · high Importance · high-energy window</small></div><span>45m</span></div><div class="plan-action"><span class="plan-node"></span><div><strong>Draft adherence principles</strong><small>Advances Productivity v1 · computer</small></div><span>90m</span></div><div class="plan-action"><span class="plan-node"></span><div><strong>Prepare dinner</strong><small>High Importance · at home</small></div><span>45m</span></div><div class="plan-action"><span class="plan-node"></span><div><strong>Review July expenses</strong><small>Neglected · medium energy</small></div><span>50m</span></div></div>
+              <div class="proposal-actions"><span class="muted">Nothing becomes your Daily Plan until you confirm.</span><div class="button-row"><button class="btn" type="button">Adjust</button><button class="btn primary" type="button">Confirm plan</button></div></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="workflow" data-workflow="execute" aria-labelledby="execute-title" hidden>
+        <div class="page">
+          <header class="page-head"><div><div class="eyebrow">Today · Execute</div><h1 class="serif" id="execute-title">Here, for now.</h1></div><p class="page-context">The Commitment leads. Time and plan status remain available without measuring the Owner.</p></header>
+          <div class="execute-grid">
+            <article class="focus-card panel raised panel-pad"><div class="focus-meta"><span class="eyebrow" style="color:var(--blue)">Current Action</span><span class="mono">38:14 elapsed · about 52m remain</span></div><h2>Draft the adherence principles</h2><p>Define how the product stays candid, nonjudgmental, and operational when the day changes.</p><div class="button-row"><button class="btn" type="button">Interrupt</button><button class="btn primary" type="button">Complete Action</button></div></article>
+            <aside class="replan notice"><div class="eyebrow">Capacity Conflict</div><h2>Today needs about 35 more minutes.</h2><p>The Current Action ran longer than estimated. Your confirmed Daily Plan has not changed.</p><div class="replan-choice"><label><input type="radio" name="replan" checked><span><strong>Defer July expenses</strong><small>Return it to the plannable pool.</small></span></label></div><div class="replan-choice"><label><input type="radio" name="replan"><span><strong>Keep the conflict</strong><small>Continue with the confirmed plan and visible risk.</small></span></label></div><button class="btn" style="width:100%;margin-top:20px" type="button">Confirm replan</button></aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="workflow" data-workflow="daily-review" aria-labelledby="daily-title" hidden>
+        <div class="page">
+          <header class="page-head"><div><div class="eyebrow">Daily Review</div><h1 class="serif" id="daily-title">Close deliberately.</h1></div><p class="page-context">Nothing rolls into tomorrow by accident. Give every unfinished Action an explicit outcome.</p></header>
+          <div class="daily-stage panel raised panel-pad"><div class="eyebrow" style="color:var(--blue)">Unfinished Action · 2 of 3</div><div class="review-progress" aria-label="Second of three unfinished Actions"><span class="done"></span><span class="current"></span><span></span></div><h2 class="review-action">Review July expenses</h2><p class="muted">50 minutes estimated · preferred today · Personal admin</p><div class="review-choices"><button class="review-choice"><strong>Return to pool</strong><small>Make it eligible for another Plan Proposal.</small></button><button class="review-choice"><strong>Choose a Preferred Day</strong><small>Express when you would like to see it planned.</small></button><button class="review-choice"><strong>Complete</strong><small>Record that the Action is finished.</small></button><button class="review-choice danger"><strong>Discard</strong><small>Stop intending to complete it; keep the history.</small></button></div><div class="button-row" style="justify-content:space-between;margin-top:28px"><button class="btn quiet" type="button">Back</button><button class="btn primary" type="button">Continue review</button></div></div>
+        </div>
+      </section>
+
+      <section class="workflow" data-workflow="weekly-review" aria-labelledby="weekly-title" hidden>
+        <div class="page">
+          <header class="page-head"><div><div class="eyebrow">Weekly Review</div><h1 class="serif" id="weekly-title">Trust the whole.</h1></div><p class="page-context">Review exceptions first. Healthy parts of the system stay quiet but inspectable.</p></header>
+          <div class="weekly-grid">
+            <nav class="review-nav" aria-label="Weekly Review sections"><button class="active">Overview <span>7</span></button><button>Inbox <span>3</span></button><button>Projects <span>2</span></button><button>Deadlines <span>1</span></button><button>Routines <span>1</span></button></nav>
+            <div class="exception-grid"><article class="exception attention"><div class="eyebrow">Stalled Project</div><h2>Renew apartment lease</h2><p>This Active Project has no Next Action and no valid blocker.</p><button class="btn quiet">Choose a Next Action</button></article><article class="exception"><div class="eyebrow">Waiting Project</div><h2>Client workshop</h2><p>Waiting on Lina since 11 July. Decide whether the blocker is still valid.</p><button class="btn quiet">Review blocker</button></article><article class="exception"><div class="eyebrow">Missed Deadline</div><h2>Submit insurance receipt</h2><p>The Deadline passed Friday. It remains historical evidence; the Action is still active.</p><button class="btn quiet">Review Action</button></article><article class="exception"><div class="eyebrow">Neglected Action</div><h2>Book annual eye exam</h2><p>Omitted or deferred across four Plan Proposals without a deliberate pause.</p><button class="btn quiet">Make a decision</button></article><article class="exception healthy success"><div><div class="eyebrow">Healthy and quiet</div><h2>Six Actionable Projects</h2></div><button class="btn quiet">Inspect</button></article></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workflow" data-workflow="calendar" aria-labelledby="calendar-title" hidden>
+        <div class="page">
+          <header class="page-head"><div><div class="eyebrow">Time Block Calendar</div><h1 class="serif" id="calendar-title">Fixed and flexible.</h1></div><p class="page-context">Private Time Blocks reserve time. Action Slots remain planning projections and may shift.</p></header>
+          <div class="calendar-grid">
+            <aside class="calendar-side"><div><div class="eyebrow">Tuesday · July</div><div class="mini-date">18</div><button class="btn primary" style="margin-top:22px">New Time Block</button></div><div class="calendar-key"><div class="key-row"><span class="key-swatch block"></span>Time Block</div><div class="key-row"><span class="key-swatch slot"></span>Action Slot</div></div></aside>
+            <div class="day-grid" aria-label="Tuesday calendar from 9 AM to 5 PM"><div class="hour" style="top:0">9 AM</div><div class="hour" style="top:80px">10 AM</div><div class="hour" style="top:160px">11 AM</div><div class="hour" style="top:240px">12 PM</div><div class="hour" style="top:320px">1 PM</div><div class="hour" style="top:400px">2 PM</div><div class="hour" style="top:480px">3 PM</div><div class="hour" style="top:560px">4 PM</div><div class="cal-item slot" style="top:24px;height:72px"><strong>Send revised workshop outline</strong><small>Action Slot · 45m</small></div><div class="cal-item slot" style="top:120px;height:112px"><strong>Draft adherence principles</strong><small>Action Slot · 90m</small></div><div class="cal-item block" style="top:320px;height:80px"><strong>Workshop call</strong><small>Time Block · 1:00–2:00 PM</small></div><div class="cal-item slot" style="top:426px;height:68px"><strong>Review July expenses</strong><small>Action Slot · 50m</small></div><div class="now-line" aria-label="Current time 1:39 PM"></div></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <nav class="switcher" aria-label="Workflow prototypes"><button type="button" id="previous" aria-label="Previous workflow">←</button><output id="workflow-label" aria-live="polite"></output><button type="button" id="next" aria-label="Next workflow">→</button></nav>
+  <script src="workflow-prototypes.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Use a deterministic local planner
+
+The core planning module will run locally and deterministically from explicit constraints: Deadlines, Importance, Estimated Duration, Energy Demand, Execution Context, neglect, and available capacity. It must return explainable Plan and Replan Proposals and remain fully testable through its interface; AI may later offer optional parsing or metadata suggestions, but it may never be required to create, reproduce, or understand a plan. This preserves offline operation, end-to-end privacy, predictable behavior, and owner control at the cost of foregoing unconstrained model-generated planning.
