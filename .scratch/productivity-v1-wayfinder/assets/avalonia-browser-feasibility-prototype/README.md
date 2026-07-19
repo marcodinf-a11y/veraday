@@ -33,6 +33,7 @@ Use the HTTPS URL printed by `tailscale serve status`. Remove the temporary expo
 - The published app shell, complete service-worker asset manifest, and SignalR negotiation endpoint respond correctly; unknown client routes fall back to the app shell.
 - Published ICU runtime assets are served as `application/octet-stream`; the fetched EFIGS asset matched the published SHA-256 exactly.
 - A fresh-profile headless Chromium pass of the `v2` diagnostics rendered the complete Avalonia surface without application console errors and reported usable at 749 ms from navigation. This cold-online, software-WebGL measurement is evidence only, not the ADR 0006 device verdict.
+- A coordinate-driven headless Chromium regression reproduced the Owner's `Arg_TimeoutException`, proved that the forced server abort enters `Closed` rather than `Reconnecting`, and passes on `v3` after adding explicit `Closed`-event recovery and cursor catch-up.
 - The Owner evidence pass below remains mandatory before recording a pass/fail answer.
 
 ## Owner evidence · Firefox · 2026-07-19
@@ -47,6 +48,20 @@ The Owner tested Firefox on a Google Pixel 10 Android phone and the CachyOS lapt
 - Safe update, per-device launch/save timings, transfer size, and memory were not recorded.
 - The Owner elected to repeat the evidence pass in Chrome/Chromium with the expanded `v2` diagnostics.
 
+## Owner evidence · Chrome/Chromium · 2026-07-19
+
+The Owner tested installed PWAs on the CachyOS laptop with Chromium 150.0.7871.124 and a Pixel 10 Pro with Android 17 and Chrome 150.0.7871.126.
+
+- Both devices reported a secure, cross-origin-isolated, service-worker-controlled installed display mode with IndexedDB, Cache Storage, notifications, and periodic background sync available. Neither reported scheduled closed-app local notification support.
+- The Owner reported all manual interaction/accessibility checks successful and confirmed Inbox Entry durability.
+- Laptop animation workload: 61.0 fps, 16.7 ms p95, 92 frames. Phone: 61.3 fps, 16.8 ms p95, 92 frames.
+- Cached resource measurements reported zero transferred resources. The laptop reported 16.38 MiB encoded/decoded bodies and 92.6 MiB browser-specific memory; the phone reported 16.36 MiB and 123.1 MiB. A cleared-site-data cold-online transfer measurement remains outstanding.
+- Launch evidence is inconsistent and is retained verbatim: the Owner reported cold launch as 3289 ms desktop and 1682 ms phone, separately estimated about 3 s laptop and about 4 s phone, while the captured performance results reported usable at 3938.8 ms laptop and 1682.1 ms phone. The laptop exceeds the 2 s cold-offline budget under every reported value; the phone result needs clarification if it affects the verdict.
+- Both `v2` SignalR runs reached the forced transport loss and then failed with `Arg_TimeoutException`. Diagnosis showed that the deliberate server abort raises terminal `Closed` rather than automatic reconnect. `v3` adds documented `Closed`-event retry; the exact headless browser regression now passes, but Owner device confirmation remains outstanding.
+- Immediate local notifications worked on both devices; scheduled closed-app local delivery was unavailable on both.
+- No waiting update existed during the `v2` pass. `v3` is now staged for the safe-update test.
+- Per-device warm-launch and saved-change timing values were not supplied.
+
 ## Evidence pass
 
 Use an ordinary Linux laptop and a representative mid-range Android phone. Phone installation and service workers require a trustworthy HTTPS origin; deploy the server to a temporary HTTPS host for that pass. Record browser/OS/device and every displayed result.
@@ -60,7 +75,7 @@ Use an ordinary Linux laptop and a representative mid-range Android phone. Phone
 3. Install the PWA, disable the network, force-close it after another save, cold-launch it, and confirm the Inbox Entry and journey states remain.
 4. Exercise phone and desktop widths, touch scrolling, keyboard-only focus order, 200% text, high contrast/forced colors, reduced motion, screen reader output, clipboard, dead keys, and at least one IME composition sequence.
 5. Record warm and cold-offline launch, saved-change timing, frame result, compressed transfer size, and memory from browser developer tools.
-6. For update safety, install the current `v2` cache, ask the agent to stage `v3`, confirm the running old version is not replaced mid-session, activate the waiting update in-app, and confirm IndexedDB state survives.
+6. For update safety, keep an installed `v2` session open while `v3` is deployed, confirm the running old version is not replaced mid-session, activate the waiting update in-app, and confirm IndexedDB state survives.
 7. Close the installed PWA and attempt a scheduled reminder with no network. The capability report distinguishes immediate notifications from genuinely scheduled, closed-app local delivery.
 
 ## Pass rule

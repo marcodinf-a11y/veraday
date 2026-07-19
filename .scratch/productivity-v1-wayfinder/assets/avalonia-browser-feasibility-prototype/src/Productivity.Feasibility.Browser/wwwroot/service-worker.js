@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'productivity-avalonia-feasibility-v2';
+const CACHE_VERSION = 'productivity-avalonia-feasibility-v3';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
