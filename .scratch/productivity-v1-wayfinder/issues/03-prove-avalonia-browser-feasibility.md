@@ -1,7 +1,7 @@
 # Prove the Avalonia browser and PWA feasibility gate
 
 Type: `prototype`
-Status: `open`
+Status: `claimed`
 Blocked by: 01
 
 ## Question
