@@ -57,9 +57,9 @@ The Owner tested installed PWAs on the CachyOS laptop with Chromium 150.0.7871.1
 - Laptop animation workload: 61.0 fps, 16.7 ms p95, 92 frames. Phone: 61.3 fps, 16.8 ms p95, 92 frames.
 - Cached resource measurements reported zero transferred resources. The laptop reported 16.38 MiB encoded/decoded bodies and 92.6 MiB browser-specific memory; the phone reported 16.36 MiB and 123.1 MiB. A cleared-site-data cold-online transfer measurement remains outstanding.
 - Launch evidence is inconsistent and is retained verbatim: the Owner reported cold launch as 3289 ms desktop and 1682 ms phone, separately estimated about 3 s laptop and about 4 s phone, while the captured performance results reported usable at 3938.8 ms laptop and 1682.1 ms phone. The laptop exceeds the 2 s cold-offline budget under every reported value; the phone result needs clarification if it affects the verdict.
-- Both `v2` SignalR runs reached the forced transport loss and then failed with `Arg_TimeoutException`. Diagnosis showed that the deliberate server abort raises terminal `Closed` rather than automatic reconnect. `v3` adds documented `Closed`-event retry; the exact headless browser regression now passes, but Owner device confirmation remains outstanding.
+- Both `v2` SignalR runs reached the forced transport loss and then failed with `Arg_TimeoutException`. Diagnosis showed that the deliberate server abort raises terminal `Closed` rather than automatic reconnect. `v3` adds documented `Closed`-event retry; the exact headless browser regression and both Owner devices now pass recovery and cursor catch-up.
 - Immediate local notifications worked on both devices; scheduled closed-app local delivery was unavailable on both.
-- No waiting update existed during the `v2` pass. `v3` is now staged for the safe-update test.
+- During the explicit `v2` → `v3` waiting-worker activation, the laptop retained its Inbox Entry but the Android phone lost its Inbox Entry.
 - Per-device warm-launch and saved-change timing values were not supplied.
 
 ## Evidence pass
@@ -84,4 +84,6 @@ All representative journeys and all ADR 0006 budgets must pass on both devices. 
 
 ## Verdict
 
-Pending the Owner's hands-on evidence pass.
+**FAIL.** The Avalonia Browser prototype cannot satisfy the v1 PWA gate as written. Android safe update lost authoritative local data, neither browser supports a closed-app offline scheduled reminder, and the laptop missed the cold-offline launch budget. SignalR, frame pacing, ordinary offline durability, responsive interaction, and the manual text/accessibility checks passed, but the gate requires every criterion on both devices.
+
+The prototype is now frozen as disposable evidence. Per ADR 0002, keep the platform-neutral C# domain and synchronization modules and use Blazor WebAssembly for the first PWA. Closed-app offline reminder delivery remains a browser-platform constraint to resolve separately.

@@ -20,6 +20,7 @@ An implementation-ready version-one product and architecture specification for t
 
 - [Define the v1 vertical slice and acceptance journeys](issues/01-define-the-v1-vertical-slice.md) — v1 is one offline-capable capture-to-review loop with explicit Owner control, optional private Time Blocks, managed multi-method authentication kept separate from decryption, and cross-device trust journeys.
 - [Establish the adherence-focused visual language](issues/02-establish-the-visual-language.md) — v1 uses a calm, mode-responsive editorial neo-brutalist system with a continuity-line motif, semantic color, explicit Owner agency, quiet completion feedback, and accessibility-first responsive rules.
+- [Prove the Avalonia browser and PWA feasibility gate](issues/03-prove-avalonia-browser-feasibility.md) — Avalonia Browser failed the v1 PWA gate after Android safe update lost local data, laptop cold launch missed its budget, and closed-app offline reminders proved unavailable; retain the C# core and use Blazor WebAssembly per ADR 0002.
 
 ## Not yet specified
 
