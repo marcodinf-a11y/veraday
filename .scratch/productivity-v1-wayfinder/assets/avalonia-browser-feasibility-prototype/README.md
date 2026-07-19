@@ -40,7 +40,7 @@ Use the HTTPS URL printed by `tailscale serve status`. Remove the temporary expo
 The Owner tested Firefox on a Google Pixel 10 Android phone and the CachyOS laptop; exact Firefox/Android versions and per-device attribution were not recorded.
 
 - IndexedDB data survived reload, installation, force-close, offline launch, and relaunch.
-- One recorded frame pass reported 60.7 fps with a 16.7 ms p95 frame across 92 frames.
+- One recorded idle-loop frame pass reported 60.7 fps with a 16.7 ms p95 frame across 92 frames; `v2` now runs the measurement while an Avalonia visual updates continuously.
 - The SignalR probe failed with `JsonSerializerIsReflectionDisabled`; `v2` adds source-generated payload metadata and requires a Chrome retest.
 - Immediate local notification delivery worked, but closed-app scheduled local delivery and periodic background sync were unavailable.
 - The capability result reported zero accessibility role nodes and one named node; keyboard and assistive-technology behavior were not tested.
@@ -56,8 +56,8 @@ Use an ordinary Linux laptop and a representative mid-range Android phone. Phone
    - **Measure transfer + memory** reports Resource Timing transfer/cache totals and the best memory estimate Chrome exposes, including its limitation.
    - The result field is selectable: focus it, press `Ctrl+A`, then `Ctrl+C` to copy the current result.
    - **Show manual test checklist** prints exact keyboard, screen-reader, IME, phone, and installed-PWA instructions.
-2. Save an Inbox Entry, reload, and confirm it returns from IndexedDB.
-3. Install the PWA, disable the network, force-close it after a save, cold-launch it, and confirm the Entry remains.
+2. Save an Inbox Entry, complete the Current Action, confirm the Daily Plan, return the unfinished Action during Daily Review, reload, and confirm all four states return from IndexedDB.
+3. Install the PWA, disable the network, force-close it after another save, cold-launch it, and confirm the Inbox Entry and journey states remain.
 4. Exercise phone and desktop widths, touch scrolling, keyboard-only focus order, 200% text, high contrast/forced colors, reduced motion, screen reader output, clipboard, dead keys, and at least one IME composition sequence.
 5. Record warm and cold-offline launch, saved-change timing, frame result, compressed transfer size, and memory from browser developer tools.
 6. For update safety, install the current `v2` cache, ask the agent to stage `v3`, confirm the running old version is not replaced mid-session, activate the waiting update in-app, and confirm IndexedDB state survives.

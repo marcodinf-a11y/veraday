@@ -121,7 +121,18 @@ export async function measureFrames() {
   const fps = samples.length / (elapsed / 1000);
   const p95 = samples[Math.floor(samples.length * .95)] ?? 0;
   const pass = fps >= 58 && p95 <= 20;
-  return `${pass ? 'PASS' : 'FAIL'} · ${fps.toFixed(1)} fps; p95 frame ${p95.toFixed(1)} ms; ${samples.length} frames.`;
+  return `${pass ? 'PASS' : 'FAIL'} · animated Avalonia workload; ${fps.toFixed(1)} fps; p95 frame ${p95.toFixed(1)} ms; ${samples.length} frames.`;
+}
+
+function readChromiumHeap(source, primaryError = undefined) {
+  return {
+    source,
+    usedJsHeapMiB: +(performance.memory.usedJSHeapSize / 1048576).toFixed(1),
+    totalJsHeapMiB: +(performance.memory.totalJSHeapSize / 1048576).toFixed(1),
+    jsHeapLimitMiB: +(performance.memory.jsHeapSizeLimit / 1048576).toFixed(1),
+    ...(primaryError ? { primaryError } : {}),
+    caveat: 'Chromium JS heap only; it does not represent total browser-process memory.'
+  };
 }
 
 export async function measureTransferAndMemory() {
@@ -144,24 +155,11 @@ export async function measureTransferAndMemory() {
       };
     } catch (error) {
       memory = performance.memory
-        ? {
-            source: 'performance.memory fallback',
-            usedJsHeapMiB: +(performance.memory.usedJSHeapSize / 1048576).toFixed(1),
-            totalJsHeapMiB: +(performance.memory.totalJSHeapSize / 1048576).toFixed(1),
-            jsHeapLimitMiB: +(performance.memory.jsHeapSizeLimit / 1048576).toFixed(1),
-            primaryError: error.message,
-            caveat: 'Chromium JS heap only; it does not represent total browser-process memory.'
-          }
+        ? readChromiumHeap('performance.memory fallback', error.message)
         : { source: 'measureUserAgentSpecificMemory', error: error.message };
     }
   } else if (performance.memory) {
-    memory = {
-      source: 'performance.memory',
-      usedJsHeapMiB: +(performance.memory.usedJSHeapSize / 1048576).toFixed(1),
-      totalJsHeapMiB: +(performance.memory.totalJSHeapSize / 1048576).toFixed(1),
-      jsHeapLimitMiB: +(performance.memory.jsHeapSizeLimit / 1048576).toFixed(1),
-      caveat: 'Chromium JS heap only; it does not represent total browser-process memory.'
-    };
+    memory = readChromiumHeap('performance.memory');
   } else {
     memory = {
       source: 'unavailable',
@@ -195,7 +193,7 @@ export async function showManualChecklist() {
     'Laptop accessibility: zoom to 200%; test reduced motion, forced colors/high contrast, and ChromeVox or the Linux screen reader.',
     'Phone accessibility: enable TalkBack; swipe through headings, fields, buttons and live status; activate each without sight.',
     'Phone interaction: rotate, touch-scroll, use the on-screen keyboard, select/copy/paste, and enter multilingual composed text.',
-    'Installed PWA: launch from its home-screen icon and confirm installedDisplayMode=true. Save, force-close, go offline, relaunch, and recheck the Entry.',
+    'Installed PWA: launch from its home-screen icon and confirm installedDisplayMode=true. Save, force-close, go offline, relaunch, and recheck the Inbox Entry and all three journey states.',
     'Record PASS/FAIL and the visible failure for every line. This field is selectable for copying.'
   ].join('\n');
 }

@@ -7,6 +7,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 
 namespace Productivity.Feasibility;
 
@@ -19,7 +20,7 @@ public sealed partial class MainView : UserControl
     private static readonly SolidColorBrush Evergreen = new(Color.Parse("#237257"));
     private static readonly SolidColorBrush Amber = new(Color.Parse("#C77A20"));
 
-    private readonly ObservableCollection<string> _entries = [];
+    private readonly ObservableCollection<string> _inboxEntries = [];
     private readonly TextBox _capture = new() { PlaceholderText = "What has your attention?", MinHeight = 52 };
     private readonly TextBox _textProbe = new()
     {
@@ -28,8 +29,12 @@ public sealed partial class MainView : UserControl
         MinHeight = 74,
         TextWrapping = TextWrapping.Wrap
     };
-    private readonly ListBox _entryList;
+    private readonly ListBox _inboxEntryList;
     private readonly TextBlock _journeyStatus = StatusText("Ready for an offline capture.");
+    private readonly TextBlock _currentActionState = StatusText("Current Action state: not completed.");
+    private readonly TextBlock _dailyPlanState = StatusText("Daily Plan state: not confirmed.");
+    private readonly TextBlock _dailyReviewState = StatusText("Daily Review state: unfinished Action remains in plan.");
+    private readonly ProgressBar _frameWorkload = new() { Minimum = 0, Maximum = 100, Height = 10 };
     private readonly TextBox _technicalStatus = new()
     {
         Text = "Run each probe and retain the output. This field is read-only but selectable for copying.",
@@ -44,15 +49,18 @@ public sealed partial class MainView : UserControl
     private readonly Border _captureCard;
     private readonly Border _planCard;
     private bool _loaded;
+    private bool _currentActionCompleted;
+    private bool _dailyPlanConfirmed;
+    private bool _unfinishedActionReturned;
 
     public MainView()
     {
         Background = Canvas;
-        _entryList = new ListBox { ItemsSource = _entries, MinHeight = 92 };
+        _inboxEntryList = new ListBox { ItemsSource = _inboxEntries, MinHeight = 92 };
         AutomationProperties.SetName(_capture, "Quick capture text");
         AutomationProperties.SetHelpText(_capture, "Saves an Inbox Entry to IndexedDB without synchronization.");
         AutomationProperties.SetName(_textProbe, "International text and input method probe");
-        AutomationProperties.SetName(_entryList, "Durably saved Inbox Entries");
+        AutomationProperties.SetName(_inboxEntryList, "Durably saved Inbox Entries");
 
         _captureCard = Card("CAPTURE → EXECUTE", BuildCaptureJourney());
         _planCard = Card("PLAN → REVIEW", BuildPlanningJourney());
@@ -123,6 +131,8 @@ public sealed partial class MainView : UserControl
         {
             var watch = Stopwatch.StartNew();
             _journeyStatus.Text = "Input feedback visible; committing completion locally…";
+            _currentActionCompleted = true;
+            UpdateJourneyStateLabels();
             var duration = await PersistAsync();
             _journeyStatus.Text = $"Current Action completed. feedback={watch.Elapsed.TotalMilliseconds:F1} ms; IndexedDB={duration:F1} ms";
         };
@@ -139,9 +149,10 @@ public sealed partial class MainView : UserControl
                 new TextBlock { Text = "Draft the feasibility verdict", FontSize = 20, TextWrapping = TextWrapping.Wrap },
                 new TextBlock { Text = "18:42 elapsed · one current Action", Foreground = Ink },
                 complete,
+                _currentActionState,
                 _journeyStatus,
                 new TextBlock { Text = "Saved Inbox Entries", FontWeight = FontWeight.SemiBold },
-                _entryList
+                _inboxEntryList
             }
         };
     }
@@ -153,6 +164,8 @@ public sealed partial class MainView : UserControl
         {
             var watch = Stopwatch.StartNew();
             _journeyStatus.Text = "Plan confirmation visible; saving locally…";
+            _dailyPlanConfirmed = true;
+            UpdateJourneyStateLabels();
             var duration = await PersistAsync();
             _journeyStatus.Text = $"Daily Plan confirmed locally in {watch.Elapsed.TotalMilliseconds:F1} ms (IndexedDB {duration:F1} ms).";
         };
@@ -160,6 +173,8 @@ public sealed partial class MainView : UserControl
         var review = ActionButton("Return unfinished Action to pool", Amber);
         review.Click += async (_, _) =>
         {
+            _unfinishedActionReturned = true;
+            UpdateJourneyStateLabels();
             var duration = await PersistAsync();
             _journeyStatus.Text = $"Daily Review choice retained locally in {duration:F1} ms; synchronization was not consulted.";
         };
@@ -174,10 +189,12 @@ public sealed partial class MainView : UserControl
                 PlanLine("10:00", "Test offline relaunch", "30m · computer"),
                 PlanLine("11:00", "Capacity conflict", "20m over · explicit choice", Amber),
                 confirm,
+                _dailyPlanState,
                 new Separator(),
                 new TextBlock { Text = "Daily Review", FontSize = 22, FontWeight = FontWeight.Bold, Foreground = Ink },
                 new TextBlock { Text = "Test phone text entry remains unfinished.", TextWrapping = TextWrapping.Wrap },
                 review,
+                _dailyReviewState,
                 new TextBlock { Text = "International text / IME", FontWeight = FontWeight.SemiBold },
                 _textProbe,
                 new TextBlock { Text = "Try selection, clipboard, dead keys, composition, 200% text and an on-screen keyboard.", TextWrapping = TextWrapping.Wrap }
@@ -191,7 +208,7 @@ public sealed partial class MainView : UserControl
         capabilities.Click += async (_, _) => await RunAsync("Capability inspection", ProbeServices.Current.InspectCapabilitiesAsync);
 
         var frames = ActionButton("Measure 60 fps budget", FocusBrush);
-        frames.Click += async (_, _) => await RunAsync("Frame measurement", ProbeServices.Current.MeasureFramesAsync);
+        frames.Click += async (_, _) => await RunFrameProbeAsync(frames);
 
         var resources = ActionButton("Measure transfer + memory", FocusBrush);
         resources.Click += async (_, _) => await RunAsync("Transfer and memory measurement", ProbeServices.Current.MeasureTransferAndMemoryAsync);
@@ -233,10 +250,11 @@ public sealed partial class MainView : UserControl
                     ItemHeight = 52,
                     Children = { capabilities, frames, resources, signalR, notification, update, manual }
                 },
+                _frameWorkload,
                 _technicalStatus,
                 new TextBlock
                 {
-                    Text = "Durability proof: save an Entry, reload, then force-close the installed PWA after another save and cold-launch offline. Update proof: deploy with a new service-worker cache version, verify the old version remains active until this button is used, then verify data remains.",
+                    Text = "Durability proof: save an Inbox Entry and change each journey state, reload, then force-close the installed PWA after another save and cold-launch offline. Update proof: deploy with a new service-worker cache version, verify the old version remains active until this button is used, then verify data remains.",
                     TextWrapping = TextWrapping.Wrap
                 }
             }
@@ -274,10 +292,15 @@ public sealed partial class MainView : UserControl
                 var snapshot = JsonSerializer.Deserialize(json, ProbeJsonContext.Default.ProbeSnapshot);
                 if (snapshot is not null)
                 {
-                    foreach (var entry in snapshot.Entries)
+                    foreach (var inboxEntry in snapshot.EffectiveInboxEntries)
                     {
-                        _entries.Add(entry);
+                        _inboxEntries.Add(inboxEntry);
                     }
+
+                    _currentActionCompleted = snapshot.CurrentActionCompleted;
+                    _dailyPlanConfirmed = snapshot.DailyPlanConfirmed;
+                    _unfinishedActionReturned = snapshot.UnfinishedActionReturned;
+                    UpdateJourneyStateLabels();
                 }
             }
 
@@ -300,7 +323,7 @@ public sealed partial class MainView : UserControl
 
         var watch = Stopwatch.StartNew();
         var text = _capture.Text.Trim();
-        _entries.Insert(0, text);
+        _inboxEntries.Insert(0, text);
         _capture.Text = string.Empty;
         _journeyStatus.Text = $"Input feedback visible at {watch.Elapsed.TotalMilliseconds:F1} ms; committing to IndexedDB…";
         var duration = await PersistAsync();
@@ -310,7 +333,12 @@ public sealed partial class MainView : UserControl
     private Task<double> PersistAsync()
     {
         var json = JsonSerializer.Serialize(
-            new ProbeSnapshot([.. _entries], DateTimeOffset.UtcNow),
+            new ProbeSnapshot(
+                [.. _inboxEntries],
+                _currentActionCompleted,
+                _dailyPlanConfirmed,
+                _unfinishedActionReturned,
+                DateTimeOffset.UtcNow),
             ProbeJsonContext.Default.ProbeSnapshot);
         return ProbeServices.Current.SaveSnapshotAsync(json);
     }
@@ -326,6 +354,41 @@ public sealed partial class MainView : UserControl
         {
             _technicalStatus.Text = $"{name} failed: {exception.Message}";
         }
+    }
+
+    private async Task RunFrameProbeAsync(Button button)
+    {
+        _technicalStatus.Text = "Frame measurement running with a continuously changing Avalonia visual…";
+        button.IsEnabled = false;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        timer.Tick += (_, _) => _frameWorkload.Value = (_frameWorkload.Value + 3) % 100;
+        timer.Start();
+        try
+        {
+            _technicalStatus.Text = await ProbeServices.Current.MeasureFramesAsync();
+        }
+        catch (Exception exception)
+        {
+            _technicalStatus.Text = $"Frame measurement failed: {exception.Message}";
+        }
+        finally
+        {
+            timer.Stop();
+            button.IsEnabled = true;
+        }
+    }
+
+    private void UpdateJourneyStateLabels()
+    {
+        _currentActionState.Text = _currentActionCompleted
+            ? "Current Action state: completed and retained locally."
+            : "Current Action state: not completed.";
+        _dailyPlanState.Text = _dailyPlanConfirmed
+            ? "Daily Plan state: confirmed and retained locally."
+            : "Daily Plan state: not confirmed.";
+        _dailyReviewState.Text = _unfinishedActionReturned
+            ? "Daily Review state: unfinished Action returned to the plannable pool and retained locally."
+            : "Daily Review state: unfinished Action remains in plan.";
     }
 
     private void ApplyResponsiveLayout(double width)
@@ -409,7 +472,19 @@ public sealed partial class MainView : UserControl
         return block;
     }
 
-    private sealed record ProbeSnapshot(List<string> Entries, DateTimeOffset SavedAt);
+    private sealed record ProbeSnapshot(
+        List<string>? InboxEntries = null,
+        bool CurrentActionCompleted = false,
+        bool DailyPlanConfirmed = false,
+        bool UnfinishedActionReturned = false,
+        DateTimeOffset SavedAt = default)
+    {
+        [JsonPropertyName("Entries")]
+        public List<string>? LegacyInboxEntries { get; init; }
+
+        [JsonIgnore]
+        public IReadOnlyList<string> EffectiveInboxEntries => InboxEntries ?? LegacyInboxEntries ?? [];
+    }
 
     [JsonSerializable(typeof(ProbeSnapshot))]
     private sealed partial class ProbeJsonContext : JsonSerializerContext;
